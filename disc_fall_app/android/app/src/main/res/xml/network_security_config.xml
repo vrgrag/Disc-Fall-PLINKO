@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cleartext permitted at the base config so partner push URLs
+    served over http:// still load in the WebView (see
+    .cursor/rules/gray_part_pitfalls.md §17 for the full rationale —
+    partners routinely ship http:// tracking sub-domains).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,35 +1,51 @@
 name: discfallgame
-description: "Disc Fall - Casual color puzzle game"
+description: "Disc Fall — casual arcade drop game"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
-  sdk: ^3.10.8
+  sdk: ">=3.10.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
+
+  # Gray-shell stack. Attribution/push floors mandated by
+  # .cursor/rules/gray_part_pitfalls.md §19 — do not downgrade below
+  # the "min" values listed there. Versions selected to also satisfy
+  # Dart 3.10.
   webview_flutter: ^4.10.0
-  shared_preferences: ^2.3.3
+  webview_flutter_android: ^4.4.0
+  shared_preferences: ^2.5.4
+  connectivity_plus: ^7.0.0
+  appsflyer_sdk: ^6.16.0
+  firebase_core: ^3.13.0
+  firebase_messaging: ^15.2.0
+  firebase_app_check: ^0.3.2+10
+  flutter_local_notifications: ^18.0.0
+  flutter_secure_storage: ^10.0.0
+  device_info_plus: ^11.0.0
+  http: ^1.5.0
+  url_launcher: ^6.3.1
+  clarity_flutter: ^1.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.14.1
+  flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/Icon.png"
-  min_sdk_android: 21
-  adaptive_icon_background: "#0B0620"
-  adaptive_icon_foreground: "assets/Icon.png"
-  adaptive_icon_foreground_inset: 0
+  image_path: "assets/Icon2.png"
+  min_sdk_android: 26
+  adaptive_icon_background: "#180B33"
+  adaptive_icon_foreground: "assets/Icon2_foreground.png"
 
 flutter:
   uses-material-design: true
@@ -44,8 +60,8 @@ flutter:
     - assets/color_disk_asset.webp
     - assets/empty_circular_puzzle_asset.webp
     - assets/Game_Name.webp
-    - assets/Horizontal_Loading_Screen.webp
-    - assets/Vertical_Loading_Screen.webp
     - assets/socket_asset.webp
     - assets/target_marker_asset.webp
     - assets/Icon.png
+    - assets/Icon2.webp
+    - assets/disc_fall_shell_pack/

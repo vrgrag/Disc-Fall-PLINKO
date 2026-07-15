@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../asset_library.dart';
+import '../panels/info_page.dart';
+import '../setup/disc_core.dart';
 import 'game_screen.dart';
-import 'web_view_screen.dart';
+
+// ============================================================
+// Native (organic) branch — main menu.
+// ============================================================
+// Only reachable when `BootRouter` routes to `RunLane.native`. The
+// gray shell never touches this screen, so nothing in here knows
+// anything about attribution or the portal.
+// ============================================================
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -13,7 +23,7 @@ class MainMenuScreen extends StatefulWidget {
 
 class _MainMenuScreenState extends State<MainMenuScreen>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _bgController;
+  late final AnimationController _bgSpin;
 
   int _bestScore = 0;
   int _levelReached = 1;
@@ -21,7 +31,7 @@ class _MainMenuScreenState extends State<MainMenuScreen>
   @override
   void initState() {
     super.initState();
-    _bgController = AnimationController(
+    _bgSpin = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 40),
     )..repeat();
@@ -36,14 +46,12 @@ class _MainMenuScreenState extends State<MainMenuScreen>
         _bestScore = prefs.getInt('best_score') ?? 0;
         _levelReached = prefs.getInt('level_reached') ?? 1;
       });
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    _bgController.dispose();
+    _bgSpin.dispose();
     super.dispose();
   }
 
@@ -57,10 +65,10 @@ class _MainMenuScreenState extends State<MainMenuScreen>
         .then((_) => _loadStats());
   }
 
-  void _openWeb(String title, String url) {
+  void _openInfo(String title, String url) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (BuildContext ctx) => WebViewScreen(title: title, url: url),
+        builder: (BuildContext ctx) => InfoPage(title: title, url: url),
       ),
     );
   }
@@ -72,12 +80,12 @@ class _MainMenuScreenState extends State<MainMenuScreen>
         fit: StackFit.expand,
         children: <Widget>[
           AnimatedBuilder(
-            animation: _bgController,
+            animation: _bgSpin,
             builder: (BuildContext ctx, Widget? _) {
               return Transform.rotate(
-                angle: _bgController.value * 6.283,
+                angle: _bgSpin.value * 6.283,
                 child: Image.asset(
-                  'assets/bg1_asset.webp',
+                  AssetLibrary.bgOne,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) =>
                       Container(color: const Color(0xFF0B0620)),
@@ -98,7 +106,7 @@ class _MainMenuScreenState extends State<MainMenuScreen>
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: Image.asset(
-                      'assets/Game_Name.webp',
+                      AssetLibrary.gameName,
                       height: 220,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const Text(
@@ -122,17 +130,17 @@ class _MainMenuScreenState extends State<MainMenuScreen>
                       const SizedBox(height: 14),
                       _NeonButton(
                         label: 'PRIVACY POLICY',
-                        onTap: () => _openWeb(
+                        onTap: () => _openInfo(
                           'Privacy Policy',
-                          'https://discfall.com/privacy-policy.html',
+                          DiscCore.privacyUrl,
                         ),
                       ),
                       const SizedBox(height: 14),
                       _NeonButton(
                         label: 'SUPPORT',
-                        onTap: () => _openWeb(
+                        onTap: () => _openInfo(
                           'Support',
-                          'https://discfall.com/support.html',
+                          DiscCore.supportUrl,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -184,11 +192,7 @@ class _StatsCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: <Widget>[
           _StatItem(label: 'BEST', value: '$bestScore'),
-          Container(
-            width: 1,
-            height: 34,
-            color: Colors.white24,
-          ),
+          Container(width: 1, height: 34, color: Colors.white24),
           _StatItem(label: 'LEVEL', value: '$level'),
         ],
       ),

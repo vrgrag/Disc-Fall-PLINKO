@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../asset_library.dart';
 import '../game/puzzle_engine.dart';
 import '../widgets/puzzle_board.dart';
 
@@ -27,7 +28,13 @@ class _GameScreenState extends State<GameScreen>
   bool _levelSolved = false;
 
   final math.Random _random = math.Random();
-  String _bgAsset = 'assets/bg1_asset.webp';
+  String _bgAsset = AssetLibrary.bgOne;
+
+  static const List<String> _bgs = <String>[
+    AssetLibrary.bgOne,
+    AssetLibrary.bgTwo,
+    AssetLibrary.bgThree,
+  ];
 
   @override
   void initState() {
@@ -68,8 +75,7 @@ class _GameScreenState extends State<GameScreen>
       colorCount: colorCount,
       seed: level * 7919 + 13,
     );
-    _bgAsset =
-        'assets/bg${1 + (_random.nextInt(3))}_asset.webp'.replaceAll('bg0', 'bg1');
+    _bgAsset = _bgs[_random.nextInt(_bgs.length)];
     _moves = 0;
     _levelSolved = false;
     if (mounted) setState(() {});

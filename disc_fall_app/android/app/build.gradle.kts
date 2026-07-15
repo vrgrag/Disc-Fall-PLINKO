@@ -1,44 +1,66 @@
 import java.util.Properties
 import java.io.FileInputStream
 
+// ============================================================
+// Android app module — Disc Fall.
+// ============================================================
+// Identity mirrors:
+//   • lib/setup/disc_core.dart → packageTag / storeTag / screenName
+//   • android/app/src/main/kotlin/com/discfall/discfallgame/…
+//   • android/app/google-services.json (when it lands) → package_name
+// ============================================================
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Apply Google Services only once google-services.json is present.
+// Lets the shell build BEFORE Firebase credentials arrive (the gate
+// call short-circuits and the app routes to the native game).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Release signing config from android/key.properties.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
+val hasKeystore = keystorePropertiesFile.exists()
+if (hasKeystore) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
     namespace = "com.discfall.discfallgame"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+
+    // Per TZ §6 — targetSdk = 35, minSdk = 26, compileSdk = 36 for
+    // plugin compatibility (see .cursor/rules/gray_part_pitfalls.md §2).
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
+        // flutter_local_notifications 22.x needs core-library
+        // desugaring for java.time.* on API 26 (.cursor/rules/
+        // gray_part_pitfalls.md §5).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         applicationId = "com.discfall.discfallgame"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Android 8.0 — lowest floor the current Firebase +
+        // AppsFlyer + flutter_local_notifications stack supports.
+        minSdk = 26
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
+            if (hasKeystore) {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
                 storeFile = file(keystoreProperties["storeFile"] as String)
@@ -49,15 +71,29 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = if (hasKeystore) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
-            isShrinkResources = false
         }
     }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {
